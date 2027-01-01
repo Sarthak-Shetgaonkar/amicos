@@ -1,0 +1,17 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - run: git clone --depth 1 -b 2.2.0 https://github.com/raspberrypi/pico-sdk && git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
+      - run: PICO_SDK_PATH=$PWD/pico-sdk cmake -S . -B build && cmake --build build -j4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amicos-uf2
+          path: |
+            build/amicos.uf2
+            build/amicos_usb_install.uf2
+            
